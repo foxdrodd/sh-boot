@@ -7,15 +7,9 @@
 
 	.globl start
 start:	
-	mov.l	L_binary_zImage_bin_start,r2
-	mov.l	L_binary_zImage_bin_end,r3
-	mov.l	L_binary_zImage_bin_dest,r4
-copy_loop1:	
-	mov.b	@r2+,r0
-	mov.b	r0,@r4
-	cmp/hs	r3,r2
-	bf.s	copy_loop1
-	 add	#1,r4
+	! The zImage is not copied to its link address here: the zImage's
+	! head_32.S relocates itself when it is started elsewhere, copying
+	! 32 bytes per loop iteration instead of one.
 
 #ifdef HAVE_INITRD
 	mov.l	L_binary_initrd_bin_start,r2
@@ -59,12 +53,6 @@ commandline_loop:
 	 nop
 
 	.align 2
-L_binary_zImage_bin_start:
-	.long	_binary_zImage_bin_start
-L_binary_zImage_bin_end:
-	.long	_binary_zImage_bin_end
-L_binary_zImage_bin_dest:
-	.long	0xac210000
 #ifdef HAVE_INITRD
 L_binary_initrd_bin_start:
 	.long	_binary_initrd_bin_start
@@ -74,7 +62,7 @@ L_binary_initrd_bin_dest:
 	.long	0xac800000
 #endif
 L_entry:
-	.long	0x8c210000
+	.long	_binary_zImage_bin_start	! the zImage where the BIOS loaded it
 L_STBCR:
 	.long	0xffc00004
 bootparams:

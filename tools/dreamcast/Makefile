@@ -11,7 +11,7 @@
 
 TARGETS		= sh-stub-boot.bin kernel-boot.bin
 
-CROSS_COMPILE	= sh-linux-
+CROSS_COMPILE	= sh4-linux-
 
 CC		= $(CROSS_COMPILE)gcc
 LD		= $(CROSS_COMPILE)ld
@@ -29,7 +29,7 @@ clean::
 	$(OBJCOPY) -O binary $^ $@
 
 %.o: %.bin
-	$(OBJCOPY) -I binary -O elf32-sh-linux $^ $@
+	$(OBJCOPY) -B sh4 -I binary -O elf32-sh-linux $^ $@
 
 objs := zImage.o
 
@@ -45,7 +45,7 @@ sh-stub-boot.elf: sh-stub-boot.S sh-stub.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LINKFLAGS)
 
 sh-stub.o: ../../sh-stub.bin
-	$(OBJCOPY) -I binary -O elf32-sh-linux $^ $@
+	$(OBJCOPY) -B sh4 -I binary -O elf32-sh-linux $^ $@
 
 scramble: scramble.c
 	gcc -o $@ $<
